@@ -1,0 +1,7 @@
+python-telegram-bot
+langchain
+langchain-groq
+langchain-core
+langchain-community
+supabase
+python-dotenv
