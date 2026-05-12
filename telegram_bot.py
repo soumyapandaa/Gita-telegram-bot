@@ -146,13 +146,19 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 # --- Main ---
+async def setup_webhook(app: Application):
+    webhook_url = os.getenv("RENDER_URL")
+    await app.bot.set_webhook(url=f"{webhook_url}/webhook")
+    print(f"Webhook set to: {webhook_url}/webhook")
+
 def main():
     token = os.getenv("TELEGRAM_BOT_TOKEN")
     if not token:
         print("ERROR: TELEGRAM_BOT_TOKEN not found in .env")
         return
 
-    print("Starting GitaWisdom99bot...")
+    print("Starting GitaWisdom99bot in webhook mode...")
+
     app = Application.builder().token(token).build()
 
     app.add_handler(CommandHandler("start", start_command))
@@ -160,10 +166,18 @@ def main():
     app.add_handler(CommandHandler("reset", reset_command))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_message))
 
-    print("Bot is running. Message @GitaWisdom99bot on Telegram")
-    print("Press Ctrl+C to stop.\n")
+    port = int(os.getenv("PORT", 8080))
+    render_url = os.getenv("RENDER_URL")
 
-    app.run_polling(allowed_updates=Update.ALL_TYPES)
+    print(f"Running on port {port}")
+    print(f"Webhook URL: {render_url}/webhook")
+
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=port,
+        webhook_url=f"{render_url}/webhook",
+        drop_pending_updates=True
+    )
 
 if __name__ == "__main__":
     main()
